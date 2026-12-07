@@ -2,5 +2,23 @@
 .env
 Dockerfile
 docker-compose.yml
-.git/ # some build steps require it to be a git repo
-.gradle/
+.git
+.gradle
+server/.gradle
+server/**/build
+client/node_modules
+client/lib
+client/elk-models
+client/app/bootstrap
+client/app/jquery
+client/app/jquery-autocomplete
+client/app/sprotty
+client/app/vs
+client/app/elk-*
+client/app/*.bundle.js
+client/app/*.bundle.js.map
+client/app/conversion.html
+client/app/elkgraph.html
+client/app/examples.html
+client/app/json.html
+client/app/models.html
