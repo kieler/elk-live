@@ -29,8 +29,7 @@
 	implementation "org.eclipse.elk:org.eclipse.elk.graph.json:${versions.elk}"
 }
 
-// TODO condition is not the best
-def layoutVersionProjects = rootProject.subprojects.findAll{it.name.startsWith('0')}
+def layoutVersionProjects = rootProject.subprojects.findAll { it.name ==~ /[0-9]+\.[0-9]+\.[0-9]+/ }
 
 task buildAndRun(type: JavaExec) {
 	dependsOn(sourceSets.main.runtimeClasspath)
@@ -58,4 +57,36 @@ task onlyRun(type: JavaExec) {
 // We require that all layout version specific jars are built for `buildAndRun`. This is not executed when doing `onlyRun` hence, the jars are not rebuilt
 layoutVersionProjects.each {
     buildAndRun.dependsOn(it.jar)
+}
+
+tasks.register('stageDistribution', Sync) {
+    group = 'distribution'
+    description = 'Stages the compiled client and standalone Java server.'
+    into layout.buildDirectory.dir('distribution')
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+
+    def clientApp = rootProject.file('../client/app')
+    doFirst {
+        if (!new File(clientApp, 'elkgraph.bundle.js').isFile()) {
+            throw new GradleException('Build the client with yarn build before staging the distribution.')
+        }
+    }
+
+    from(clientApp) {
+        into 'client/app'
+    }
+    into('server/lib') {
+        from tasks.named('jar'), configurations.runtimeClasspath
+    }
+    from('src/dist/run') {
+        fileMode = 0755
+    }
+    layoutVersionProjects.each { layoutProject ->
+        from(layoutProject.tasks.named('distributionJar')) {
+            into "server/layouts/${layoutProject.name}"
+        }
+        from(layoutProject.configurations.runtimeClasspath) {
+            into "server/layouts/${layoutProject.name}/lib"
+        }
+    }
 }

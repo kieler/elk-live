@@ -33,7 +33,7 @@ def isLayoutAlgorithmExistsForVersion(String algorithm, String version) {
             patchVersion = Integer.parseInt(patch)
         }
         // Check that veriflex is supported
-        if (algorithm.equals("org.eclipse.elk.alg.vertiflex") && minorVersion < 11) {
+        if (algorithm.equals("org.eclipse.elk.alg.vertiflex") && majorVersion == 0 && minorVersion < 11) {
             return false
         }
         return true
@@ -62,5 +62,20 @@ jar {
             // For the 'sandboxed' layouter execution via a dedicated class loader, the jar requires a proper classpath
             "Class-Path": configurations.runtimeClasspath.filter{it.exists()}.join(' ')
         )
+    }
+}
+
+tasks.register('distributionJar', Jar) {
+    // Keep the development JAR's classpath separate from the packaged layout.
+    archiveFileName.set(tasks.named('jar', Jar).flatMap { it.archiveFileName })
+    destinationDirectory.set(layout.buildDirectory.dir('distribution-jar'))
+    from sourceSets.main.output
+
+    def runtimeJars = configurations.runtimeClasspath
+    inputs.files(runtimeJars)
+    doFirst {
+        manifest.attributes('Class-Path': runtimeJars.collect { jar ->
+            new URI(null, null, "lib/${jar.name}", null).toASCIIString()
+        }.join(' '))
     }
 }
