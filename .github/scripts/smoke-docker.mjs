@@ -65,20 +65,30 @@ function waitForMessage(socket, description, matches) {
     });
 }
 
-function waitForLayout(socket, version) {
+function waitForLayout(socket, version, expectedOrder) {
+    let lastPositions;
     return waitForMessage(socket, `layout from ${version}`, message => {
-        const model = message.params?.action?.newRoot;
-        return message.method === 'diagram/accept' &&
-            model?.children?.some(node => node.id === 'graph.a');
-    });
-}
+        if (message.method !== 'diagram/accept') {
+            return false;
+        }
+        const children = message.params?.action?.newRoot?.children;
+        const position = id => children?.find(node => node.id === `graph.${id}`)?.position;
+        const [a, b, c] = ['a', 'b', 'c'].map(position);
+        if (!a || !b || !c) {
+            return false;
+        }
 
-function assertOrder(message, version, upper, lower) {
-    const children = message.params.action.newRoot.children;
-    const position = id => children.find(node => node.id === `graph.${id}`).position;
-    assert.ok(position(upper).y < position(lower).y, `${version} should place ${upper} above ${lower}`);
-    assert.ok(position('c').x > position('a').x, `${version} should place c on the right`);
-    console.log(`ELK ${version} laid out the test graph`);
+        lastPositions = { a, b, c };
+        // A pending update can still contain the previous version's layout.
+        const order = a.y < b.y ? 'ab' : a.y > b.y ? 'ba' : undefined;
+        return c.x > Math.max(a.x, b.x) && order !== undefined &&
+            (expectedOrder === undefined || order === expectedOrder);
+    }).catch(error => {
+        if (lastPositions) {
+            console.error(`Last layout received while waiting for ${version}:`, lastPositions);
+        }
+        throw error;
+    });
 }
 
 await waitForHomepage();
@@ -98,10 +108,11 @@ try {
     });
     await initialLayout;
 
-    for (const [version, upper, lower] of [['0.7.1', 'b', 'a'], ['0.12.0', 'a', 'b']]) {
-        const layout = waitForLayout(socket, version);
+    for (const [version, order] of [['0.7.1', 'ba'], ['0.12.0', 'ab']]) {
+        const layout = waitForLayout(socket, version, order);
         send('diagram/accept', { clientId: 'sprotty', action: { kind: 'versionChange', version } });
-        assertOrder(await layout, version, upper, lower);
+        await layout;
+        console.log(`ELK ${version} laid out the test graph`);
     }
 } finally {
     socket.close();
