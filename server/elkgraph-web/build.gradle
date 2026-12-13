@@ -1,4 +1,6 @@
  dependencies {
+	testImplementation 'junit:junit:4.13.2'
+
 	implementation "commons-cli:commons-cli:1.4"
 
 	implementation "org.eclipse.sprotty:org.eclipse.sprotty.server:${versions.sprotty}"

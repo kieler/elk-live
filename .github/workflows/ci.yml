@@ -62,5 +62,5 @@ jobs:
         CI: true
     - name: Build server-side
       run: |
-        ./gradlew buildAndRun --args='--root ../../ --mode CHECK'
+        ./gradlew :elkgraph-web:check buildAndRun --args='--root ../../ --mode CHECK'
       working-directory: /home/runner/work/elk-live/elk-live/elk-live/server/
