@@ -81,6 +81,28 @@ host port. For a different fixed port, set `HOST_PORT=8082:` in `.env`.
 If you set `HOST_PORT=` for a dynamically assigned port, find it with
 `docker compose port elkweb 8080`.
 
+### Test a pull request image
+
+After the Docker checks pass on a pull request from this repository, pull its
+multi-architecture preview image by PR number. For example, to test PR 141:
+
+```sh
+docker run --rm --pull always -p 8080:8080 ghcr.io/kieler/elk-live:pr-141
+```
+
+Open http://localhost:8080/. The preview tag updates after new commits pass
+the checks.
+
+For fork and Dependabot pull requests, download the matching
+`elk-live-pr-<number>-amd64` or `elk-live-pr-<number>-arm64` artifact from the
+workflow run. Extract the download and load the image. For example, an amd64
+image for PR 141 can be started as follows:
+
+```sh
+docker load -i elk-live-amd64.tar.gz
+docker run --rm -p 8080:8080 elk-live:pr-141-amd64
+```
+
 ## Hosting
 If you would like to host elk-live yourself you can use the automatically built [Docker container](https://github.com/kieler/elk-live/pkgs/container/elk-live). There is also an [example configuration](https://github.com/kieler/elk-live/blob/master/docker-compose.yml) for Docker Compose.
 

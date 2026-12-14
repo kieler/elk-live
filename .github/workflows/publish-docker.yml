@@ -5,14 +5,21 @@ on:
     branches: ["master"]
   pull_request:
     branches: ["master"]
+    types: [opened, synchronize, reopened]
   release:
     types: [published]
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
   PROBE_IMAGE: node:22-alpine
+  LOCAL_IMAGE: ${{ github.event_name == 'pull_request' && format('elk-live:pr-{0}', github.event.number) || 'elk-live-smoke:build' }}
+  ARTIFACT_PREFIX: ${{ github.event_name == 'pull_request' && format('elk-live-pr-{0}', github.event.number) || 'elk-live' }}
 
 jobs:
   build:
@@ -41,7 +48,7 @@ jobs:
           context: .
           platforms: linux/${{ matrix.arch }}
           load: true
-          tags: elk-live-smoke:${{ matrix.arch }}
+          tags: ${{ env.LOCAL_IMAGE }}-${{ matrix.arch }}
           provenance: false
           cache-from: type=gha,scope=elk-live-${{ matrix.arch }}
           cache-to: type=gha,scope=elk-live-${{ matrix.arch }},mode=max
@@ -53,7 +60,7 @@ jobs:
         run: |
           docker pull "$PROBE_IMAGE"
           container=$(docker run --detach --pull=never --platform "linux/$ARCH" \
-            --network none "elk-live-smoke:$ARCH")
+            --network none "$LOCAL_IMAGE-$ARCH")
           cleanup() {
             docker logs "$container" || true
             docker rm -f "$container" >/dev/null || true
@@ -68,25 +75,30 @@ jobs:
           docker rm "$container" >/dev/null
           trap - EXIT
 
-      - name: Save tested release image
-        if: github.event_name == 'release' && github.event.action == 'published'
+      - name: Save tested image
+        if: github.event_name == 'pull_request' || github.event_name == 'release'
         shell: bash
         env:
           ARCH: ${{ matrix.arch }}
-        run: docker image save "elk-live-smoke:$ARCH" | gzip > "elk-live-$ARCH.tar.gz"
+        run: docker image save "$LOCAL_IMAGE-$ARCH" | gzip > "elk-live-$ARCH.tar.gz"
 
-      - name: Upload tested release image
-        if: github.event_name == 'release' && github.event.action == 'published'
+      - name: Upload tested image
+        if: github.event_name == 'pull_request' || github.event_name == 'release'
         uses: actions/upload-artifact@v4
         with:
-          name: elk-live-${{ matrix.arch }}
+          name: ${{ env.ARTIFACT_PREFIX }}-${{ matrix.arch }}
           path: elk-live-${{ matrix.arch }}.tar.gz
           if-no-files-found: error
           compression-level: 0
           overwrite: true
 
   publish:
-    if: github.event_name == 'release' && github.event.action == 'published'
+    # Fork and Dependabot PRs can download the tested images from the build job.
+    if: |
+      github.event_name == 'release' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.user.login != 'dependabot[bot]')
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -97,7 +109,7 @@ jobs:
       - name: Download tested images
         uses: actions/download-artifact@v4
         with:
-          pattern: elk-live-*
+          pattern: ${{ env.ARTIFACT_PREFIX }}-*
           path: images
 
       - name: Log into registry
@@ -109,17 +121,26 @@ jobs:
 
       - name: Publish the tested images
         shell: bash
+        env:
+          PR_NUMBER: ${{ github.event.number }}
         run: |
           image="$REGISTRY/$IMAGE_NAME"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            target_tag="$image:pr-$PR_NUMBER"
+          else
+            target_tag="$image:latest"
+          fi
           tag="$image:build-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           for arch in amd64 arm64; do
-            docker image load --input "images/elk-live-$arch/elk-live-$arch.tar.gz"
-            docker tag "elk-live-smoke:$arch" "$tag-$arch"
+            docker image load --input "images/$ARTIFACT_PREFIX-$arch/elk-live-$arch.tar.gz"
+            docker tag "$LOCAL_IMAGE-$arch" "$tag-$arch"
             docker push "$tag-$arch"
           done
-          docker buildx imagetools create --tag "$image:latest" "$tag-amd64" "$tag-arm64"
+          docker buildx imagetools create --tag "$target_tag" "$tag-amd64" "$tag-arm64"
+          printf 'Tested image: `%s`\n' "$target_tag" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Clean container registry
+        if: github.event_name == 'release'
         uses: actions/delete-package-versions@v5
         with:
           package-name: "elk-live"
