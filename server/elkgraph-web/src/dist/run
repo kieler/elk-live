@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+elk_jars=
+for jar in "$root"/server/layouts/*/*.jar; do
+    if [ ! -f "$jar" ]; then
+        echo "No historical ELK layout JARs found in $root/server/layouts" >&2
+        exit 1
+    fi
+    elk_jars="${elk_jars:+$elk_jars,}$jar"
+done
+
+exec java "-DelkJars=$elk_jars" -cp "$root/server/lib/*" \
+    de.cau.cs.kieler.elkgraph.web.ServerLauncher --root "$root" --mode SIGTERM
