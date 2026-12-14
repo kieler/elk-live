@@ -76,10 +76,17 @@ docker run --rm -p 8080:8080 elk-live
 
 Open http://localhost:8080/. The image build downloads dependencies and the
 example/model data. The final image runs the staged distribution directly with
-Java. Run `docker compose up --build` to build and serve it on the same
-host port. For a different fixed port, set `HOST_PORT=8082:` in `.env`.
-If you set `HOST_PORT=` for a dynamically assigned port, find it with
-`docker compose port elkweb 8080`.
+Java.
+
+To start with Compose and find the automatically assigned host port:
+
+```sh
+docker compose up -d --build
+docker compose port elkweb 8080
+```
+
+Open `http://localhost:<host-port>/`. For a fixed host port, set
+`HOST_PORT=8082:` in `.env`.
 
 ### Test a pull request image
 
