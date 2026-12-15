@@ -13,6 +13,7 @@ import { createMonacoEditor, openWebSocketElkGraph } from '../common/creators';
 import createContainer from '../sprotty-config';
 import { getParameters, setupModelLink } from "../url-parameters";
 import { ElkGraphJsonToSprotty } from './elkgraph-to-sprotty';
+import { forceParentEdgeCoords } from './layout-options';
 import { setupDarkMode } from "../common/dark-mode";
 
 import JSON5 = require('json5');
@@ -95,9 +96,7 @@ function updateModel() {
         let json = JSON5.parse(editor.getValue());
 
         // Force PARENT edge coordinates, so that Sprotty can draw the graph correctly.
-        let opts = json.layoutOptions || json.properties || {};
-        opts["org.eclipse.elk.json.edgeCoords"] = "PARENT";
-        json.layoutOptions = opts;
+        forceParentEdgeCoords(json);
 
         monaco.editor.setModelMarkers(editor.getModel(), "", []);
 

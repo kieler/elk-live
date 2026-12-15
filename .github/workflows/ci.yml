@@ -57,6 +57,7 @@ jobs:
         npm install -g yarn
         yarn install 
         yarn build
+        node test/parent-edge-coords.js
       working-directory: /home/runner/work/elk-live/elk-live/elk-live/client/
       env:
         CI: true
