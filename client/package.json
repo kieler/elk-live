@@ -5,7 +5,7 @@
   "license": "EPL-2.0",
   "dependencies": {
     "bootstrap": "^5.0.0",
-    "devbridge-autocomplete": "^1.4.10",
+    "devbridge-autocomplete": "^2.0.1",
     "elkjs-3": "npm:elkjs@0.3.0",
     "elkjs-4": "npm:elkjs@0.4.1",
     "elkjs-5": "npm:elkjs@0.5.1",
