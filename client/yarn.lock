@@ -2,11 +2,6 @@
 # yarn lockfile v1
 
 
-"@types/jquery@^2.0.32":
-  version "2.0.54"
-  resolved "https://registry.npmjs.org/@types/jquery/-/jquery-2.0.54.tgz"
-  integrity sha512-D/PomKwNkDfSKD13DEVQT/pq2TUjN54c6uB341fEZanIzkjfGe7UaFuuaLZbpEiS5j7Wk2MUHAZqZIoECw29lg==
-
 "@types/jquery@^3.3.38":
   version "3.3.38"
   resolved "https://registry.npmjs.org/@types/jquery/-/jquery-3.3.38.tgz"
@@ -862,13 +857,10 @@ des.js@^1.0.0:
     inherits "^2.0.1"
     minimalistic-assert "^1.0.0"
 
-devbridge-autocomplete@^1.4.10:
-  version "1.4.11"
-  resolved "https://registry.npmjs.org/devbridge-autocomplete/-/devbridge-autocomplete-1.4.11.tgz"
-  integrity sha512-lRU1y9IKyPm45NKDMcujszJoftw+wqxKbtcNJoMx+LywJQJdDwjg/s4lwLYR4vyQQ6VTcUaIeveLMkZTqorBIA==
-  dependencies:
-    "@types/jquery" "^2.0.32"
-    jquery ">=1.7"
+devbridge-autocomplete@^2.0.1:
+  version "2.0.1"
+  resolved "https://registry.yarnpkg.com/devbridge-autocomplete/-/devbridge-autocomplete-2.0.1.tgz#611a92122892a04a76c17a71f9f904bb6f6283be"
+  integrity sha512-Y4ftxTnLVjfDfGXbhaIh3l6jrYQJuTQDLH1WoPkzd3XMKJo5eYFv83I53wXRxeuO3L2WWAYZA+oa0t5eiSMx0A==
 
 diffie-hellman@^5.0.0:
   version "5.0.3"
@@ -1998,7 +1990,7 @@ isobject@^3.0.0, isobject@^3.0.1:
   resolved "https://registry.npmjs.org/isobject/-/isobject-3.0.1.tgz"
   integrity sha512-WhB9zCku7EGTj/HQQRz5aUQEUeoQZH2bWcltRErOpymJ4boYE6wL9Tbr23krRPSZ+C5zqNSrSw+Cc7sZZ4b7vg==
 
-jquery@>=1.7, jquery@^3.4.0:
+jquery@^3.4.0:
   version "3.5.1"
   resolved "https://registry.npmjs.org/jquery/-/jquery-3.5.1.tgz"
   integrity sha512-XwIBPqcMn57FxfT+Go5pzySnm4KWkT1Tv7gjrpT1srtf8Weynl6R273VJ5GjkRb51IzMp5nbaPjJXMWeju2MKg==
