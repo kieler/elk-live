@@ -108,7 +108,7 @@ try {
     });
     await initialLayout;
 
-    for (const [version, order] of [['0.7.1', 'ba'], ['0.12.0', 'ab']]) {
+    for (const [version, order] of [['0.7.1', 'ba'], ['0.12.2', 'ab']]) {
         const layout = waitForLayout(socket, version, order);
         send('diagram/accept', { clientId: 'sprotty', action: { kind: 'versionChange', version } });
         await layout;
