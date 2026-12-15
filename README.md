@@ -143,7 +143,7 @@ versions you want to expose.
 1. Add an exact npm alias in [client/package.json](client/package.json),
    following the existing `elkjs-<key>` entries. Run `yarn install` in
    `client` and commit the updated `yarn.lock`. If you want to advance
-   `elkjs-latest` as well, refresh its lockfile resolution and verify the
+   `elkjs-latest` as well, update its exact pin and verify the
    resolved version. The JSON editor's default and the models browser use it.
 2. In [client/webpack.config.js](client/webpack.config.js), copy the alias's
    `lib/elk-worker.min.js` into `elk-<key>`. In
